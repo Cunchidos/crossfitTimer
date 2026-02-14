@@ -74,6 +74,7 @@ dependencies {
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.kotlinx.coroutines.play.services)
 
     // Hilt Dependency Injection
     implementation(libs.hilt.android)
@@ -88,6 +89,15 @@ dependencies {
 
     // Accompanist (para permisos)
     implementation(libs.accompanist.permissions)
+
+    // CameraX
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+
+    // ML Kit Text Recognition
+    implementation(libs.mlkit.text.recognition)
 
     // Testing
     testImplementation(libs.junit)

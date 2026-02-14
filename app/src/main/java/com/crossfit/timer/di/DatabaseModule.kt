@@ -2,6 +2,7 @@ package com.crossfit.timer.di
 
 import android.content.Context
 import androidx.room.Room
+import com.crossfit.timer.data.local.dao.DailyWorkoutDao
 import com.crossfit.timer.data.local.dao.SavedWodDao
 import com.crossfit.timer.data.local.dao.WorkoutHistoryDao
 import com.crossfit.timer.data.local.database.CrossFitDatabase
@@ -40,5 +41,11 @@ object DatabaseModule {
     @Singleton
     fun provideSavedWodDao(database: CrossFitDatabase): SavedWodDao {
         return database.savedWodDao()
+    }
+
+    @Provides
+    @Singleton
+    fun provideDailyWorkoutDao(database: CrossFitDatabase): DailyWorkoutDao {
+        return database.dailyWorkoutDao()
     }
 }

@@ -5,10 +5,15 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crossfit.timer.data.model.TimerMode
@@ -19,7 +24,8 @@ fun HomeScreen(
     onNavigateToTimer: (String) -> Unit,
     onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToCounter: () -> Unit // <- Nueva vía de navegación
+    onNavigateToCounter: () -> Unit,
+    onNavigateToReels: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -70,22 +76,45 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedButton(
+                NavButton(
+                    text = "Historial",
+                    icon = Icons.Default.History,
                     onClick = onNavigateToHistory,
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                ) {
-                    Text("Historial")
-                }
-
-                OutlinedButton(
+                    modifier = Modifier.weight(1f)
+                )
+                NavButton(
+                    text = "Reels",
+                    icon = Icons.Default.Movie, // Icono para Reels
+                    onClick = onNavigateToReels,
+                    modifier = Modifier.weight(1f)
+                )
+                NavButton(
+                    text = "Ajustes",
+                    icon = Icons.Default.Settings,
                     onClick = onNavigateToSettings,
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                ) {
-                    Text("Configuración")
-                }
+                    modifier = Modifier.weight(1f)
+                )
             }
+        }
+    }
+}
+
+@Composable
+fun NavButton(
+    text: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(icon, contentDescription = text)
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text)
         }
     }
 }

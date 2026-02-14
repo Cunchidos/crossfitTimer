@@ -10,6 +10,7 @@ import androidx.navigation.navArgument
 import com.crossfit.timer.presentation.SharedConfigViewModel
 import com.crossfit.timer.presentation.screens.counter.CounterScreen
 import com.crossfit.timer.presentation.screens.home.HomeScreen
+import com.crossfit.timer.presentation.screens.reels.ReelsScreen
 
 @Composable
 fun NavGraph(
@@ -35,12 +36,21 @@ fun NavGraph(
                 },
                 onNavigateToCounter = { // <- Acción conectada
                     navController.navigate(Screen.Counter.route)
+                },
+                onNavigateToReels = { // <- Nueva acción conectada
+                    navController.navigate(Screen.Reels.route)
                 }
             )
         }
 
         composable(Screen.Counter.route) { // <- Destino final conectado
             CounterScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Screen.Reels.route) { // <- Nuevo destino conectado
+            ReelsScreen(
                 onBack = { navController.popBackStack() }
             )
         }
