@@ -1,25 +1,30 @@
 package com.crossfit.timer.presentation.screens.home
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crossfit.timer.data.model.TimerMode
+import com.crossfit.timer.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onNavigateToTimer: (String) -> Unit,
-    onNavigateToHistory: () -> Unit,
     onNavigateToSettings: () -> Unit,
-    onNavigateToCounter: () -> Unit // <- Nueva vía de navegación
+    onNavigateToCounter: () -> Unit
 ) {
     Scaffold(
         topBar = {
@@ -28,7 +33,16 @@ fun HomeScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
+                ),
+                actions = {
+                    IconButton(onClick = onNavigateToSettings) {
+                        Icon(
+                            Icons.Default.Settings,
+                            contentDescription = "Configuración",
+                            tint = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
             )
         }
     ) { paddingValues ->
@@ -37,6 +51,7 @@ fun HomeScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
@@ -46,13 +61,24 @@ fun HomeScreen(
             )
 
             // Grid de modos de entrenamiento
+            val modes = getModes()
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.weight(1f)
             ) {
-                items(getModes()) { mode ->
+                itemsIndexed(
+                    items = modes,
+                    span = { index, _ ->
+                        // Last item on odd count gets full width
+                        if (index == modes.lastIndex && modes.size % 2 != 0) {
+                            GridItemSpan(2)
+                        } else {
+                            GridItemSpan(1)
+                        }
+                    }
+                ) { _, mode ->
                     val onClick = if (mode.mode == TimerMode.COUNTER) {
                         onNavigateToCounter
                     } else {
@@ -62,28 +88,6 @@ fun HomeScreen(
                         mode = mode,
                         onClick = onClick
                     )
-                }
-            }
-
-            // Botones de navegación
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                OutlinedButton(
-                    onClick = onNavigateToHistory,
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                ) {
-                    Text("Historial")
-                }
-
-                OutlinedButton(
-                    onClick = onNavigateToSettings,
-                    modifier = Modifier.weight(1f),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
-                ) {
-                    Text("Configuración")
                 }
             }
         }
@@ -99,34 +103,39 @@ fun ModeCard(
         onClick = onClick,
         modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp),
+            .height(140.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primary // Usar color primario del tema
-        )
+            containerColor = mode.color
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
-        Box(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(8.dp),
-            contentAlignment = Alignment.Center
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = mode.displayName,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimary // Usar color sobre primario
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = mode.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) // Igual, pero con opacidad
-                )
-            }
+            Icon(
+                imageVector = mode.icon,
+                contentDescription = null,
+                modifier = Modifier.size(36.dp),
+                tint = Color.White
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = mode.displayName,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = Color.White
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = mode.description,
+                style = MaterialTheme.typography.bodySmall,
+                color = Color.White.copy(alpha = 0.85f)
+            )
         }
     }
 }
@@ -134,33 +143,45 @@ fun ModeCard(
 data class ModeInfo(
     val mode: TimerMode,
     val displayName: String,
-    val description: String
+    val description: String,
+    val color: Color,
+    val icon: ImageVector
 )
 
 fun getModes(): List<ModeInfo> = listOf(
     ModeInfo(
         mode = TimerMode.AMRAP,
         displayName = "AMRAP",
-        description = "As Many Rounds As Possible"
+        description = "As Many Rounds As Possible",
+        color = AmrapRed,
+        icon = Icons.Default.Timer
     ),
     ModeInfo(
         mode = TimerMode.EMOM,
         displayName = "EMOM",
-        description = "Every Minute On the Minute"
+        description = "Every Minute On the Minute",
+        color = EmomBlue,
+        icon = Icons.Default.Repeat
     ),
     ModeInfo(
         mode = TimerMode.FOR_TIME,
         displayName = "For Time",
-        description = "Cronómetro ascendente"
+        description = "Cronómetro ascendente",
+        color = ForTimeGreen,
+        icon = Icons.Default.Speed
     ),
     ModeInfo(
         mode = TimerMode.CUSTOM,
         displayName = "Personalizado",
-        description = "Intervalos personalizados"
+        description = "Intervalos personalizados",
+        color = CustomPurple,
+        icon = Icons.Default.Tune
     ),
     ModeInfo(
         mode = TimerMode.COUNTER,
         displayName = "Contador",
-        description = "Contador de rondas simple"
+        description = "Contador de rondas simple",
+        color = CounterOrange,
+        icon = Icons.Default.TouchApp
     )
 )

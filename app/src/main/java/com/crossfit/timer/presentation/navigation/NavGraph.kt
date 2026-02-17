@@ -15,7 +15,6 @@ import com.crossfit.timer.presentation.screens.home.HomeScreen
 fun NavGraph(
     navController: NavHostController
 ) {
-    // Crear una instancia compartida del SharedConfigViewModel a nivel del NavGraph
     val sharedConfigViewModel: SharedConfigViewModel = hiltViewModel()
 
     NavHost(
@@ -27,19 +26,16 @@ fun NavGraph(
                 onNavigateToTimer = { mode ->
                     navController.navigate(Screen.Config.createRoute(mode))
                 },
-                onNavigateToHistory = {
-                    navController.navigate(Screen.History.route)
-                },
                 onNavigateToSettings = {
                     navController.navigate(Screen.Settings.route)
                 },
-                onNavigateToCounter = { // <- Acción conectada
+                onNavigateToCounter = {
                     navController.navigate(Screen.Counter.route)
                 }
             )
         }
 
-        composable(Screen.Counter.route) { // <- Destino final conectado
+        composable(Screen.Counter.route) {
             CounterScreen(
                 onBack = { navController.popBackStack() }
             )
@@ -71,12 +67,6 @@ fun NavGraph(
                 mode = mode,
                 onBack = { navController.popBackStack() },
                 sharedViewModel = sharedConfigViewModel
-            )
-        }
-
-        composable(Screen.History.route) {
-            com.crossfit.timer.presentation.screens.history.HistoryScreen(
-                onBack = { navController.popBackStack() }
             )
         }
 

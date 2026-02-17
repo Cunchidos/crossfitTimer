@@ -2,24 +2,25 @@ package com.crossfit.timer.presentation.screens.settings
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.crossfit.timer.util.Constants
+import androidx.hilt.navigation.compose.hiltViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: SettingsViewModel = hiltViewModel()
 ) {
-    var soundEnabled by remember { mutableStateOf(true) }
-    var vibrationEnabled by remember { mutableStateOf(true) }
-    var beepLastSeconds by remember { mutableStateOf(Constants.DEFAULT_BEEP_LAST_SECONDS) }
-    var keepScreenOn by remember { mutableStateOf(true) }
+    val soundEnabled by viewModel.soundEnabled.collectAsState()
+    val vibrationEnabled by viewModel.vibrationEnabled.collectAsState()
+    val beepLastSeconds by viewModel.beepLastSeconds.collectAsState()
+    val keepScreenOn by viewModel.keepScreenOn.collectAsState()
 
     Scaffold(
         topBar = {
@@ -27,7 +28,7 @@ fun SettingsScreen(
                 title = { Text("Configuración") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Volver")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 }
             )
@@ -45,14 +46,14 @@ fun SettingsScreen(
                     title = "Habilitar sonidos",
                     description = "Reproducir sonidos durante el cronómetro",
                     checked = soundEnabled,
-                    onCheckedChange = { soundEnabled = it }
+                    onCheckedChange = { viewModel.setSoundEnabled(it) }
                 )
 
                 if (soundEnabled) {
                     SettingSlider(
                         title = "Beep en últimos segundos",
                         value = beepLastSeconds,
-                        onValueChange = { beepLastSeconds = it },
+                        onValueChange = { viewModel.setBeepLastSeconds(it) },
                         valueRange = 3f..15f,
                         steps = 11,
                         valueLabel = "$beepLastSeconds seg"
@@ -65,7 +66,7 @@ fun SettingsScreen(
                     title = "Habilitar vibración",
                     description = "Vibrar al finalizar el cronómetro",
                     checked = vibrationEnabled,
-                    onCheckedChange = { vibrationEnabled = it }
+                    onCheckedChange = { viewModel.setVibrationEnabled(it) }
                 )
             }
 
@@ -74,13 +75,12 @@ fun SettingsScreen(
                     title = "Mantener pantalla encendida",
                     description = "Evitar que la pantalla se apague durante el cronómetro",
                     checked = keepScreenOn,
-                    onCheckedChange = { keepScreenOn = it }
+                    onCheckedChange = { viewModel.setKeepScreenOn(it) }
                 )
             }
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Información de la app
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -108,9 +108,6 @@ fun SettingsScreen(
                     )
                 }
             }
-
-            // TODO: Guardar configuraciones en DataStore
-            // TODO: Cargar configuraciones guardadas al iniciar
         }
     }
 }

@@ -8,8 +8,6 @@ sealed class Screen(val route: String) {
     object Config : Screen("config/{mode}") {
         fun createRoute(mode: String) = "config/$mode"
     }
-    object History : Screen("history")
-    object SavedWods : Screen("saved_wods")
     object Settings : Screen("settings")
-    object Counter : Screen("counter") // <- Nueva ruta añadida
+    object Counter : Screen("counter")
 }

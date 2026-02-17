@@ -5,10 +5,13 @@ import android.content.pm.ActivityInfo
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -21,6 +24,7 @@ import com.crossfit.timer.data.model.TimerConfig
 import com.crossfit.timer.data.model.TimerMode
 import com.crossfit.timer.data.model.TimerState
 import com.crossfit.timer.presentation.SharedConfigViewModel
+import androidx.compose.ui.draw.drawBehind
 import com.crossfit.timer.util.TimeFormatter
 
 @Composable
@@ -71,11 +75,9 @@ fun TimerScreen(
                     onAddRound = { viewModel.addRound() }
                 )
             }
-            is TimerState.Completed -> { // Pantalla de "COMPLETADO"
+            is TimerState.Completed -> {
                 CompletedDisplay(
-                    mode = uiState.config.mode,
-                    elapsedSeconds = uiState.elapsedSeconds,
-                    rounds = uiState.currentRound,
+                    uiState = uiState,
                     onReset = { viewModel.resetTimer() },
                     onBack = onBack
                 )
@@ -86,6 +88,17 @@ fun TimerScreen(
 }
 
 
+private val roundBackgroundColors = listOf(
+    Color(0xFF1D1F2B), // Default dark
+    Color(0xFF1B2A1B), // Dark green
+    Color(0xFF2A1B1B), // Dark red
+    Color(0xFF1B1B2A), // Dark blue
+    Color(0xFF2A2A1B), // Dark yellow
+    Color(0xFF2A1B2A), // Dark purple
+    Color(0xFF1B2A2A), // Dark teal
+    Color(0xFF2A1F1B), // Dark orange
+)
+
 @Composable
 fun RunningStateLayout(
     uiState: TimerUiState,
@@ -95,9 +108,21 @@ fun RunningStateLayout(
     onStop: () -> Unit,
     onAddRound: () -> Unit
 ) {
+    val bgColor = if (uiState.config.mode == TimerMode.AMRAP || uiState.config.mode == TimerMode.FOR_TIME) {
+        roundBackgroundColors[uiState.currentRound % roundBackgroundColors.size]
+    } else {
+        roundBackgroundColors[0]
+    }
+    val animatedBgColor by androidx.compose.animation.animateColorAsState(
+        targetValue = bgColor,
+        animationSpec = androidx.compose.animation.core.tween(500),
+        label = "bgColor"
+    )
+
     Row(
         modifier = Modifier
             .fillMaxSize()
+            .drawBehind { drawRect(animatedBgColor) }
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -136,57 +161,141 @@ fun RunningStateLayout(
             }
         }
 
+        val timerColor = when {
+            isPaused -> MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+            uiState.isWarning -> Color(0xFFFF5252)
+            else -> MaterialTheme.colorScheme.onBackground
+        }
+
         Text(
-            text = TimeFormatter.formatTime(uiState.elapsedSeconds),
+            text = TimeFormatter.formatTime(uiState.displaySeconds),
             modifier = Modifier.weight(1f),
             fontSize = 160.sp,
             fontWeight = FontWeight.Black,
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground.copy(alpha = if (isPaused) 0.6f else 1.0f),
+            color = timerColor,
             lineHeight = 160.sp
         )
 
-        if (uiState.config.mode == TimerMode.AMRAP || uiState.config.mode == TimerMode.FOR_TIME) {
-            Column(
-                modifier = Modifier.width(160.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = uiState.currentRound.toString(),
-                    fontSize = 90.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    "RONDAS",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Light,
-                    color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
-                    modifier = Modifier.offset(y = (-12).dp)
-                )
-                Spacer(Modifier.height(20.dp))
-                FilledIconButton(
-                    onClick = onAddRound,
-                    modifier = Modifier.size(80.dp),
-                    enabled = !isPaused
+        when (uiState.config.mode) {
+            TimerMode.AMRAP, TimerMode.FOR_TIME -> {
+                Column(
+                    modifier = Modifier.width(160.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
                 ) {
-                    Icon(Icons.Default.Add, "Añadir Ronda", modifier = Modifier.size(48.dp))
+                    Text(
+                        text = uiState.currentRound.toString(),
+                        fontSize = 90.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "RONDAS",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Light,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                        modifier = Modifier.offset(y = (-12).dp)
+                    )
+                    Spacer(Modifier.height(20.dp))
+                    FilledIconButton(
+                        onClick = onAddRound,
+                        modifier = Modifier.size(80.dp),
+                        enabled = !isPaused
+                    ) {
+                        Icon(Icons.Default.Add, "Añadir Ronda", modifier = Modifier.size(48.dp))
+                    }
                 }
             }
-        } else {
-            Spacer(Modifier.width(160.dp))
+            TimerMode.EMOM -> {
+                Column(
+                    modifier = Modifier.width(160.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "${uiState.currentRound} / ${uiState.config.emomRounds}",
+                        fontSize = 48.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "RONDA",
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Light,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
+                        modifier = Modifier.offset(y = (-8).dp)
+                    )
+                }
+            }
+            TimerMode.CUSTOM -> {
+                val intervals = uiState.config.customIntervals
+                val currentInterval = intervals.getOrNull(uiState.currentIntervalIndex)
+                Column(
+                    modifier = Modifier.width(180.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Text(
+                        text = "${uiState.currentRound} / ${uiState.config.customTotalRounds}",
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "RONDA",
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Light,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f)
+                    )
+                    if (currentInterval != null) {
+                        Spacer(Modifier.height(16.dp))
+                        Text(
+                            text = currentInterval.name,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (currentInterval.type == com.crossfit.timer.data.model.IntervalType.WORK)
+                                MaterialTheme.colorScheme.primary
+                            else
+                                MaterialTheme.colorScheme.secondary
+                        )
+                        Text(
+                            text = if (currentInterval.type == com.crossfit.timer.data.model.IntervalType.WORK) "TRABAJO" else "DESCANSO",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f)
+                        )
+                    }
+                }
+            }
+            else -> {
+                Spacer(Modifier.width(160.dp))
+            }
         }
     }
 }
 
 @Composable
 fun CountdownDisplay(count: Int) {
+    val scale = remember { androidx.compose.animation.core.Animatable(0.5f) }
+
+    LaunchedEffect(count) {
+        scale.snapTo(1.5f)
+        scale.animateTo(
+            targetValue = 1f,
+            animationSpec = androidx.compose.animation.core.tween(
+                durationMillis = 600,
+                easing = androidx.compose.animation.core.FastOutSlowInEasing
+            )
+        )
+    }
+
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text(
             text = if (count > 0) count.toString() else "GO!",
             fontSize = 300.sp,
             fontWeight = FontWeight.Black,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.graphicsLayer(
+                scaleX = scale.value,
+                scaleY = scale.value
+            )
         )
     }
 }
@@ -212,7 +321,7 @@ fun ReadyDisplay(onStart: () -> Unit, onBack: () -> Unit) {
             onClick = onBack,
             modifier = Modifier.size(width = 250.dp, height = 60.dp)
         ) {
-            Icon(Icons.Default.ArrowBack, "Volver", modifier = Modifier.size(24.dp))
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Volver", modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(8.dp))
             Text("VOLVER", fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
@@ -220,26 +329,60 @@ fun ReadyDisplay(onStart: () -> Unit, onBack: () -> Unit) {
 }
 
 @Composable
-fun CompletedDisplay(mode: TimerMode, elapsedSeconds: Int, rounds: Int, onReset: () -> Unit, onBack: () -> Unit) {
+fun CompletedDisplay(uiState: TimerUiState, onReset: () -> Unit, onBack: () -> Unit) {
+    val mode = uiState.config.mode
+    val elapsedSeconds = uiState.elapsedSeconds
+    val rounds = uiState.currentRound
+
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text("¡TERMINADO!", fontSize = 60.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-        Spacer(Modifier.height(40.dp))
+        Spacer(Modifier.height(24.dp))
         Text("Tiempo: ${TimeFormatter.formatTime(elapsedSeconds)}", fontSize = 48.sp)
-        if (mode == TimerMode.AMRAP || mode == TimerMode.FOR_TIME) {
-            Spacer(Modifier.height(16.dp))
-            Text("Rondas: $rounds", fontSize = 40.sp)
+
+        when (mode) {
+            TimerMode.AMRAP, TimerMode.FOR_TIME -> {
+                Spacer(Modifier.height(12.dp))
+                Text("Rondas: $rounds", fontSize = 40.sp)
+            }
+            TimerMode.EMOM -> {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Rondas completadas: ${uiState.config.emomRounds}",
+                    fontSize = 36.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            TimerMode.CUSTOM -> {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Rondas completadas: ${uiState.config.customTotalRounds}",
+                    fontSize = 36.sp,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+                if (uiState.config.customIntervals.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    val summary = uiState.config.customIntervals.joinToString(" + ") { "${it.durationSeconds}s ${it.name}" }
+                    Text(
+                        text = summary,
+                        fontSize = 18.sp,
+                        color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.7f)
+                    )
+                }
+            }
+            else -> {}
         }
-        Spacer(Modifier.height(60.dp))
+
+        Spacer(Modifier.height(40.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OutlinedButton(
-                onClick = onBack, // Botón para volver a la home
+                onClick = onBack,
                 modifier = Modifier.size(width = 180.dp, height = 90.dp)
             ) {
                 Icon(Icons.Default.Home, "Volver a inicio", modifier = Modifier.size(36.dp))
@@ -247,7 +390,7 @@ fun CompletedDisplay(mode: TimerMode, elapsedSeconds: Int, rounds: Int, onReset:
                 Text("INICIO", fontSize = 20.sp)
             }
             Button(
-                onClick = onReset, // Botón para reiniciar el mismo timer
+                onClick = onReset,
                 modifier = Modifier.size(width = 220.dp, height = 90.dp)
             ) {
                 Icon(Icons.Default.Refresh, "Reiniciar", modifier = Modifier.size(36.dp))
