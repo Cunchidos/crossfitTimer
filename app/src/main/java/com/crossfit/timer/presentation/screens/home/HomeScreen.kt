@@ -126,9 +126,10 @@ fun ModeCard(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = mode.displayName,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = Color.White
+                color = Color.White,
+                maxLines = 1
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(

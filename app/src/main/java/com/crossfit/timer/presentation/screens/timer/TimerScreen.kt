@@ -113,14 +113,22 @@ fun TimerScreen(
 
 
 private val roundBackgroundColors = listOf(
-    Color(0xFF1D1F2B), // Default dark
-    Color(0xFF1B2A1B), // Dark green
-    Color(0xFF2A1B1B), // Dark red
-    Color(0xFF1B1B2A), // Dark blue
-    Color(0xFF2A2A1B), // Dark yellow
-    Color(0xFF2A1B2A), // Dark purple
-    Color(0xFF1B2A2A), // Dark teal
-    Color(0xFF2A1F1B), // Dark orange
+    Color(0xFF1E1E1E), // Dark gray
+    Color(0xFFB71C1C), // Red
+    Color(0xFF0D47A1), // Blue
+    Color(0xFF1B5E20), // Green
+    Color(0xFFFF6F00), // Orange
+    Color(0xFF4A148C), // Purple
+    Color(0xFF00695C), // Teal
+    Color(0xFFC62828), // Crimson
+    Color(0xFF283593), // Indigo
+    Color(0xFF558B2F), // Lime green
+    Color(0xFFE65100), // Deep orange
+    Color(0xFF6A1B9A), // Deep purple
+    Color(0xFF00838F), // Cyan
+    Color(0xFFAD1457), // Pink
+    Color(0xFF2E7D32), // Forest green
+    Color(0xFF4527A0)  // Violet
 )
 
 @Composable

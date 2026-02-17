@@ -16,11 +16,11 @@ class SoundManager {
     }
 
     fun playGoBeep() {
-        toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 500)
+        toneGenerator?.startTone(ToneGenerator.TONE_SUP_CONFIRM, 500)
     }
 
     fun playWarningBeep() {
-        toneGenerator?.startTone(ToneGenerator.TONE_DTMF_S, 100)
+        toneGenerator?.startTone(ToneGenerator.TONE_SUP_ERROR, 100)
     }
 
     fun playRoundTransition() {
@@ -28,13 +28,11 @@ class SoundManager {
     }
 
     fun playWorkStart() {
-        // Higher pitch, energetic tone for work intervals
-        toneGenerator?.startTone(ToneGenerator.TONE_PROP_BEEP2, 300)
+        toneGenerator?.startTone(ToneGenerator.TONE_SUP_RINGTONE, 300)
     }
 
     fun playRestStart() {
-        // Lower, softer tone for rest intervals
-        toneGenerator?.startTone(ToneGenerator.TONE_DTMF_0, 300)
+        toneGenerator?.startTone(ToneGenerator.TONE_PROP_NACK, 300)
     }
 
     fun playComplete() {
