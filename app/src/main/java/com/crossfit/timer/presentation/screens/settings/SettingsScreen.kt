@@ -3,6 +3,7 @@ package com.crossfit.timer.presentation.screens.settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.crossfit.timer.util.SoundManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -21,6 +23,7 @@ fun SettingsScreen(
     val vibrationEnabled by viewModel.vibrationEnabled.collectAsState()
     val beepLastSeconds by viewModel.beepLastSeconds.collectAsState()
     val keepScreenOn by viewModel.keepScreenOn.collectAsState()
+    val countdownSeconds by viewModel.countdownSeconds.collectAsState()
 
     Scaffold(
         topBar = {
@@ -58,7 +61,31 @@ fun SettingsScreen(
                         steps = 11,
                         valueLabel = "$beepLastSeconds seg"
                     )
+
+                    val soundManager = remember { SoundManager() }
+                    DisposableEffect(Unit) {
+                        onDispose { soundManager.release() }
+                    }
+                    OutlinedButton(
+                        onClick = { soundManager.playCountdownTick() },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = null, modifier = Modifier.size(20.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text("Probar sonido")
+                    }
                 }
+            }
+
+            SettingSection(title = "Cuenta atrás") {
+                SettingSlider(
+                    title = "Segundos de cuenta atrás",
+                    value = countdownSeconds,
+                    onValueChange = { viewModel.setCountdownSeconds(it) },
+                    valueRange = 3f..10f,
+                    steps = 6,
+                    valueLabel = "$countdownSeconds seg"
+                )
             }
 
             SettingSection(title = "Vibración") {

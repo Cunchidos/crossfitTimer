@@ -1,6 +1,7 @@
 package com.crossfit.timer.presentation.screens.timer
 
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.ActivityInfo
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
@@ -66,14 +67,37 @@ fun TimerScreen(
                 CountdownDisplay(count = state.count)
             }
             is TimerState.Running, is TimerState.Paused -> {
+                var showStopDialog by remember { mutableStateOf(false) }
+
                 RunningStateLayout(
                     uiState = uiState,
                     isPaused = state is TimerState.Paused,
                     onPause = { viewModel.pauseTimer() },
-                    onStart = { viewModel.startTimer() }, // Para reanudar
-                    onStop = { viewModel.stopTimer() },
+                    onStart = { viewModel.startTimer() },
+                    onStop = { showStopDialog = true },
                     onAddRound = { viewModel.addRound() }
                 )
+
+                if (showStopDialog) {
+                    AlertDialog(
+                        onDismissRequest = { showStopDialog = false },
+                        title = { Text("Detener cronómetro") },
+                        text = { Text("¿Seguro que quieres detener el cronómetro? Se perderá el progreso actual.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                showStopDialog = false
+                                viewModel.stopTimer()
+                            }) {
+                                Text("DETENER", color = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showStopDialog = false }) {
+                                Text("CANCELAR")
+                            }
+                        }
+                    )
+                }
             }
             is TimerState.Completed -> {
                 CompletedDisplay(
@@ -196,13 +220,22 @@ fun RunningStateLayout(
                         color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.8f),
                         modifier = Modifier.offset(y = (-12).dp)
                     )
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(12.dp))
                     FilledIconButton(
                         onClick = onAddRound,
                         modifier = Modifier.size(80.dp),
                         enabled = !isPaused
                     ) {
                         Icon(Icons.Default.Add, "Añadir Ronda", modifier = Modifier.size(48.dp))
+                    }
+                    if (uiState.config.mode == TimerMode.FOR_TIME && uiState.config.forTimeWithCap) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "CAP ${TimeFormatter.formatTime(uiState.config.forTimeCapSeconds)}",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
+                        )
                     }
                 }
             }
@@ -330,6 +363,7 @@ fun ReadyDisplay(onStart: () -> Unit, onBack: () -> Unit) {
 
 @Composable
 fun CompletedDisplay(uiState: TimerUiState, onReset: () -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current
     val mode = uiState.config.mode
     val elapsedSeconds = uiState.elapsedSeconds
     val rounds = uiState.currentRound
@@ -383,22 +417,56 @@ fun CompletedDisplay(uiState: TimerUiState, onReset: () -> Unit, onBack: () -> U
         ) {
             OutlinedButton(
                 onClick = onBack,
-                modifier = Modifier.size(width = 180.dp, height = 90.dp)
+                modifier = Modifier.size(width = 160.dp, height = 90.dp)
             ) {
-                Icon(Icons.Default.Home, "Volver a inicio", modifier = Modifier.size(36.dp))
-                Spacer(Modifier.width(12.dp))
-                Text("INICIO", fontSize = 20.sp)
+                Icon(Icons.Default.Home, "Volver a inicio", modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("INICIO", fontSize = 18.sp)
+            }
+            OutlinedButton(
+                onClick = {
+                    val shareText = buildShareText(uiState)
+                    val intent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, shareText)
+                    }
+                    context.startActivity(Intent.createChooser(intent, "Compartir resultado"))
+                },
+                modifier = Modifier.size(width = 90.dp, height = 90.dp)
+            ) {
+                Icon(Icons.Default.Share, "Compartir", modifier = Modifier.size(32.dp))
             }
             Button(
                 onClick = onReset,
-                modifier = Modifier.size(width = 220.dp, height = 90.dp)
+                modifier = Modifier.size(width = 200.dp, height = 90.dp)
             ) {
-                Icon(Icons.Default.Refresh, "Reiniciar", modifier = Modifier.size(36.dp))
-                Spacer(Modifier.width(12.dp))
-                Text("REINICIAR", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Icon(Icons.Default.Refresh, "Reiniciar", modifier = Modifier.size(32.dp))
+                Spacer(Modifier.width(8.dp))
+                Text("REINICIAR", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
         }
     }
+}
+
+private fun buildShareText(uiState: TimerUiState): String {
+    val mode = uiState.config.mode
+    val time = TimeFormatter.formatTime(uiState.elapsedSeconds)
+    return buildString {
+        appendLine("CrossFit Timer - ${mode.name}")
+        appendLine("Tiempo: $time")
+        when (mode) {
+            TimerMode.AMRAP, TimerMode.FOR_TIME -> appendLine("Rondas: ${uiState.currentRound}")
+            TimerMode.EMOM -> appendLine("Rondas: ${uiState.config.emomRounds}")
+            TimerMode.CUSTOM -> {
+                appendLine("Rondas: ${uiState.config.customTotalRounds}")
+                if (uiState.config.customIntervals.isNotEmpty()) {
+                    val summary = uiState.config.customIntervals.joinToString(" + ") { "${it.durationSeconds}s ${it.name}" }
+                    appendLine(summary)
+                }
+            }
+            else -> {}
+        }
+    }.trim()
 }
 
 // --- Screen Effects ---

@@ -27,6 +27,9 @@ class SettingsViewModel @Inject constructor(
     val beepLastSeconds = settingsDataStore.beepLastSeconds
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 10)
 
+    val countdownSeconds = settingsDataStore.countdownSeconds
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 3)
+
     val customPresets = settingsDataStore.customPresets
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -44,6 +47,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setBeepLastSeconds(seconds: Int) {
         viewModelScope.launch { settingsDataStore.setBeepLastSeconds(seconds) }
+    }
+
+    fun setCountdownSeconds(seconds: Int) {
+        viewModelScope.launch { settingsDataStore.setCountdownSeconds(seconds) }
     }
 
     fun saveCustomPreset(preset: CustomPreset) {

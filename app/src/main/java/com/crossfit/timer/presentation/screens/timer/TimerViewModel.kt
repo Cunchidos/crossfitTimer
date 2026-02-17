@@ -89,12 +89,12 @@ class TimerViewModel @Inject constructor(
     }
 
     private fun startCountdown() {
-        _uiState.update { it.copy(timerState = TimerState.Countdown(Constants.DEFAULT_COUNTDOWN_SECONDS)) }
-
         timerJob = viewModelScope.launch {
             beepLastSeconds = settingsDataStore.beepLastSeconds.first()
+            val countdownSecs = settingsDataStore.countdownSeconds.first()
+            _uiState.update { it.copy(timerState = TimerState.Countdown(countdownSecs)) }
             val config = _uiState.value.config
-            for (count in Constants.DEFAULT_COUNTDOWN_SECONDS downTo 1) {
+            for (count in countdownSecs downTo 1) {
                 _uiState.update { it.copy(timerState = TimerState.Countdown(count)) }
                 if (config.soundEnabled) soundManager.playCountdownTick()
                 if (config.vibrationEnabled) vibrationManager.vibrateCountdownTick()

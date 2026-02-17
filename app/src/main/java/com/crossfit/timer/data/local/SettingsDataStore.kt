@@ -35,6 +35,7 @@ class SettingsDataStore(private val context: Context) {
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val BEEP_LAST_SECONDS = intPreferencesKey("beep_last_seconds")
         val CUSTOM_PRESETS = stringPreferencesKey("custom_presets")
+        val COUNTDOWN_SECONDS = intPreferencesKey("countdown_seconds")
     }
 
     val soundEnabled: Flow<Boolean> = context.dataStore.data.map { prefs ->
@@ -51,6 +52,10 @@ class SettingsDataStore(private val context: Context) {
 
     val beepLastSeconds: Flow<Int> = context.dataStore.data.map { prefs ->
         prefs[Keys.BEEP_LAST_SECONDS] ?: Constants.DEFAULT_BEEP_LAST_SECONDS
+    }
+
+    val countdownSeconds: Flow<Int> = context.dataStore.data.map { prefs ->
+        prefs[Keys.COUNTDOWN_SECONDS] ?: Constants.DEFAULT_COUNTDOWN_SECONDS
     }
 
     val customPresets: Flow<List<CustomPreset>> = context.dataStore.data.map { prefs ->
@@ -83,6 +88,12 @@ class SettingsDataStore(private val context: Context) {
     suspend fun setBeepLastSeconds(seconds: Int) {
         context.dataStore.edit { prefs ->
             prefs[Keys.BEEP_LAST_SECONDS] = seconds
+        }
+    }
+
+    suspend fun setCountdownSeconds(seconds: Int) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.COUNTDOWN_SECONDS] = seconds
         }
     }
 

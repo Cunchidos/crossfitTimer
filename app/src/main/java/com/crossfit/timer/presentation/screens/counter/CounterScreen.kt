@@ -1,5 +1,7 @@
 package com.crossfit.timer.presentation.screens.counter
 
+import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -7,13 +9,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 private val backgroundColors = listOf(
@@ -45,6 +50,7 @@ fun CounterScreen(
     val view = LocalView.current
 
     KeepScreenOn()
+    AllowRotation()
 
     Scaffold(
         containerColor = backgroundColors[colorIndex],
@@ -60,15 +66,33 @@ fun CounterScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    count = 0
-                    colorIndex = 0
-                },
-                containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.End
             ) {
-                Icon(Icons.Default.Refresh, contentDescription = "Reiniciar contador")
+                SmallFloatingActionButton(
+                    onClick = {
+                        if (count > 0) {
+                            count--
+                            colorIndex = if (colorIndex > 0) colorIndex - 1 else backgroundColors.lastIndex
+                            view.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        }
+                    },
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer
+                ) {
+                    Icon(Icons.Default.Remove, contentDescription = "Restar uno")
+                }
+                FloatingActionButton(
+                    onClick = {
+                        count = 0
+                        colorIndex = 0
+                    },
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                ) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Reiniciar contador")
+                }
             }
         }
     ) { paddingValues ->
@@ -92,6 +116,19 @@ fun CounterScreen(
                 fontWeight = FontWeight.Black,
                 color = Color.White.copy(alpha = 0.9f)
             )
+        }
+    }
+}
+
+@Composable
+private fun AllowRotation() {
+    val context = LocalContext.current
+    DisposableEffect(Unit) {
+        val activity = context as? Activity
+        val original = activity?.requestedOrientation
+        activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR
+        onDispose {
+            activity?.requestedOrientation = original ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 }
