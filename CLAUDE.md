@@ -1,16 +1,15 @@
-# CrossFitTimer - CLAUDE.md
+# R++ (CrossFitTimer) - CLAUDE.md
 
 ## Descripcion del proyecto
 
-App Android para CrossFit con 5 modos de cronometro (AMRAP, EMOM, For Time, Custom, Contador) y funcionalidades de registro de entrenamientos. Interfaz moderna con tema oscuro y colores vibrantes.
+App Android de cronometros para CrossFit llamada **R++**, con 5 modos de cronometro (AMRAP, EMOM, For Time, Custom, Contador). Interfaz moderna con tema oscuro y colores vibrantes. Soporte para presets personalizados persistentes.
 
 ## Stack tecnologico
 
 - **Lenguaje:** Kotlin 2.0.21
 - **UI:** Jetpack Compose + Material 3 (BOM 2024.02.00)
 - **Arquitectura:** MVVM con Hilt 2.50 (inyeccion de dependencias)
-- **Base de datos:** Room 2.6.1 (SQLite)
-- **Preferencias:** DataStore 1.0.0
+- **Preferencias:** DataStore 1.0.0 (settings + presets custom en JSON)
 - **Navegacion:** Navigation Compose 2.7.7
 - **Asincronia:** Coroutines 1.7.3 + StateFlow/Flow
 - **Imagenes:** Coil 2.5.0
@@ -44,14 +43,7 @@ app/src/main/java/com/crossfit/timer/
 ├── MainActivity.kt              # Single Activity (Compose)
 ├── data/
 │   ├── local/
-│   │   ├── dao/
-│   │   │   ├── WorkoutHistoryDao.kt   # CRUD historial
-│   │   │   └── SavedWodDao.kt         # CRUD WODs guardados
-│   │   ├── database/
-│   │   │   └── CrossFitDatabase.kt    # Room DB (2 tablas)
-│   │   └── entity/
-│   │       ├── WorkoutHistory.kt      # Entidad historial
-│   │       └── SavedWod.kt            # Entidad WODs guardados
+│   │   └── SettingsDataStore.kt # Preferencias + presets custom (DataStore)
 │   └── model/
 │       ├── TimerMode.kt         # Enum: AMRAP, EMOM, FOR_TIME, CUSTOM, COUNTER
 │       ├── TimerState.kt        # Sealed class: Idle, Ready, Countdown, Running, Paused, Completed
@@ -59,33 +51,31 @@ app/src/main/java/com/crossfit/timer/
 │       ├── CustomInterval.kt    # Intervalo trabajo/descanso
 │       └── IntervalType.kt      # Enum: WORK, REST
 ├── di/
-│   └── DatabaseModule.kt        # Hilt module (provee DB y DAOs)
+│   └── SettingsModule.kt        # Hilt module (provee SettingsDataStore)
 ├── presentation/
 │   ├── SharedConfigViewModel.kt # Comparte config entre Config->Timer
 │   ├── navigation/
 │   │   ├── NavGraph.kt          # Rutas de navegacion
 │   │   └── Screen.kt            # Sealed class con rutas
 │   └── screens/
-│       ├── home/HomeScreen.kt           # Grid de modos + nav History/Settings
-│       ├── config/
-│       │   ├── ConfigScreen.kt          # Configuracion por modo
-│       │   └── ConfigViewModel.kt
+│       ├── home/HomeScreen.kt           # Grid de modos + nav Settings
+│       ├── config/ConfigScreen.kt       # Configuracion por modo + presets custom
 │       ├── timer/
 │       │   ├── TimerScreen.kt           # Pantalla timer (landscape forzado)
 │       │   └── TimerViewModel.kt        # Logica timer, ticks, rondas
 │       ├── counter/CounterScreen.kt     # Contador fullscreen tap
-│       ├── history/
-│       │   ├── HistoryScreen.kt         # Lista historial
-│       │   └── HistoryViewModel.kt
-│       ├── settings/SettingsScreen.kt   # Ajustes (sonido, vibracion, pantalla)
-│       └── manual_entry/ManualEntryScreen.kt  # Entrada manual de WODs
+│       └── settings/
+│           ├── SettingsScreen.kt        # Ajustes (sonido, vibracion, pantalla, countdown)
+│           └── SettingsViewModel.kt     # Logica settings con DataStore
 ├── ui/theme/
 │   ├── Theme.kt                 # Tema Material 3 oscuro
 │   ├── Color.kt                 # Paleta: turquesa, magenta, amarillo
 │   └── Type.kt                  # Tipografia
 └── util/
     ├── Constants.kt             # Defaults y constantes
-    └── TimeFormatter.kt         # Formateo MM:SS / HH:MM:SS
+    ├── SoundManager.kt          # Audio via ToneGenerator (7 tipos de sonido)
+    ├── TimeFormatter.kt         # Formateo MM:SS / HH:MM:SS
+    └── VibrationManager.kt      # Vibracion via VibrationEffect (5 patrones)
 ```
 
 ## Arquitectura y flujo de datos
@@ -93,14 +83,13 @@ app/src/main/java/com/crossfit/timer/
 ### Patron MVVM
 - **Screens** (Composables) observan StateFlow de **ViewModels**
 - **ViewModels** gestionan estado y logica de negocio
-- **Room DAOs** para persistencia
-- **Hilt** inyecta dependencias (DB, DAOs)
+- **DataStore** para persistencia de preferencias y presets
+- **Hilt** inyecta dependencias (SettingsDataStore)
 
 ### Flujo de navegacion
 ```
 Home -> Config(mode) -> Timer(mode)  [landscape forzado]
 Home -> Counter                       [fullscreen tap]
-Home -> History                       [lista de entrenamientos]
 Home -> Settings                      [preferencias]
 ```
 
@@ -117,32 +106,23 @@ Idle -> Ready -> Countdown(3,2,1) -> Running <-> Paused
 - TimerScreen la lee via `sharedConfig`
 - Patron compartido entre pantallas via Hilt (activityViewModels)
 
-## Base de datos (Room)
+## Persistencia (DataStore)
 
-### Tabla: workout_history
-| Campo | Tipo | Nota |
-|-------|------|------|
-| id | Int (PK auto) | |
-| date | Long | Timestamp |
-| mode | String | AMRAP/EMOM/FOR_TIME/CUSTOM |
-| wodName | String? | |
-| durationSeconds | Int | |
-| roundsCompleted | Int | Default 0 |
-| notes | String? | |
-| photoUri | String? | |
-| configJson | String | TimerConfig serializado |
+### Preferencias (key-value)
+| Key | Tipo | Default | Descripcion |
+|-----|------|---------|-------------|
+| SOUND_ENABLED | Boolean | true | Activar sonidos |
+| VIBRATION_ENABLED | Boolean | true | Activar vibracion |
+| KEEP_SCREEN_ON | Boolean | true | Pantalla siempre encendida |
+| BEEP_LAST_SECONDS | Int | 3 | Segundos de aviso final |
+| COUNTDOWN_SECONDS | Int | 10 | Duracion countdown inicial |
 
-### Tabla: saved_wods
-| Campo | Tipo | Nota |
-|-------|------|------|
-| id | Int (PK auto) | |
-| name | String | |
-| mode | String | |
-| description | String? | |
-| photoUri | String? | |
-| configJson | String | |
-| createdAt | Long | |
-| lastUsed | Long? | |
+### Presets personalizados (JSON)
+| Key | Tipo | Descripcion |
+|-----|------|-------------|
+| CUSTOM_PRESETS | String (JSON) | Lista de CustomPreset serializados |
+
+CustomPreset contiene: name, mode, config (TimerConfig serializado). Se gestionan desde ConfigScreen.
 
 ## Modos de timer
 
@@ -154,6 +134,18 @@ Idle -> Ready -> Countdown(3,2,1) -> Running <-> Paused
 | CUSTOM | Intervalos trabajo/descanso configurables | 8 rondas, 40s/20s |
 | COUNTER | Tap fullscreen, sin timer | Colores ciclicos (6) |
 
+## Sonido y vibracion
+
+### SoundManager (ToneGenerator)
+- playCountdownTick(), playGoBeep(), playWarningBeep()
+- playRoundTransition(), playWorkStart(), playRestStart(), playComplete()
+- Usa AudioManager.STREAM_MUSIC, no requiere archivos en res/raw/
+
+### VibrationManager (VibrationEffect)
+- vibrateCountdownTick(), vibrateGo(), vibrateWarning()
+- vibrateRoundTransition(), vibrateComplete()
+- Compatible API 31+ (VibratorManager) y versiones anteriores
+
 ## Localizacion
 
 - Español (values-es) - principal
@@ -164,20 +156,19 @@ Idle -> Ready -> Countdown(3,2,1) -> Running <-> Paused
 ## Estado actual y funcionalidades pendientes
 
 ### Implementado
-- Navegacion completa entre pantallas
+- Navegacion completa entre pantallas (5 pantallas)
 - Logica de timer para AMRAP, EMOM, For Time, Custom
 - Contador de rondas fullscreen
 - Tema oscuro con paleta vibrante
-- Arquitectura MVVM + Hilt + Room
+- Arquitectura MVVM + Hilt + DataStore
 - Orientacion landscape forzada en TimerScreen
 - Keep screen on en Timer y Counter
+- Sonido con ToneGenerator (7 tipos distintos)
+- Vibracion con VibrationEffect (5 patrones)
+- Settings persistentes con DataStore (sonido, vibracion, pantalla, countdown)
+- Presets personalizados guardados en DataStore (crear, cargar, eliminar desde ConfigScreen)
 
 ### Pendiente / Sin implementar
-- **Sonido/vibracion**: UI de settings lista, constantes definidas, pero NO hay implementacion de audio ni archivos de sonido en res/raw/
-- **Historial**: Estructura DB existe, pantalla existe, pero NO se guarda automaticamente al completar un WOD
-- **Entrada manual**: Pantalla existe pero NO tiene ViewModel ni esta conectada a la DB
-- **WODs guardados/favoritos**: Tabla DB existe, DAO existe, pero NO hay pantalla/UI
-- **Settings con DataStore**: UI existe pero preferencias NO se persisten (TODOs en codigo)
 - **Tests**: Solo tests de ejemplo, sin tests reales
 
 ## Convenciones de codigo
@@ -192,7 +183,7 @@ Idle -> Ready -> Countdown(3,2,1) -> Running <-> Paused
 ## Permisos declarados (AndroidManifest)
 
 - WAKE_LOCK (mantener pantalla encendida)
-- VIBRATE (vibracion, sin implementar)
+- VIBRATE (vibracion)
 - POST_NOTIFICATIONS (futuro)
 - CAMERA (reservado)
 - READ_MEDIA_IMAGES / READ_EXTERNAL_STORAGE (fotos)

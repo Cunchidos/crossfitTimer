@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(./gradlew assembleDebug:*)",
+      "Bash(git commit:*)",
+      "Bash(git add:*)",
+      "Bash(\"C:/Users/PC/Desktop/programmer/android/CrossFitTimer/app/src/main/res/drawable/ic_launcher_foreground.xml\":*)",
+      "Bash(git push:*)",
+      "Bash(ls -la \"C:\\\\Users\\\\PC\\\\Desktop\\\\programmer\\\\android\\\\CrossFitTimer\\\\app\\\\src\\\\main\\\\java\\\\com\\\\crossfit\\\\timer\\\\data\\\\local\"\" 2>/dev/null || echo \"No local folder found \")"
+    ]
+  }
+}

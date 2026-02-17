@@ -5,18 +5,75 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- Letter R -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M28,38 L28,70 L33,70 L33,57 L39,57 L45,70 L51,70 L44,56 C47,54.5 49,51.5 49,48 C49,42.5 44.5,38 39,38 Z M33,43 L39,43 C41.8,43 44,45.2 44,48 C44,50.8 41.8,53 39,53 L33,53 Z" />
+    <!-- 3D depth/shadow layer (offset +3,+3 from front) -->
 
-    <!-- First + sign -->
+    <!-- R depth -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M56,51 L62,51 L62,45 L67,45 L67,51 L73,51 L73,56 L67,56 L67,62 L62,62 L62,56 L56,56 Z" />
+        android:fillColor="#996B00"
+        android:pathData="M27,41 L27,73 L32,73 L32,60 L38,60 L44,73 L50,73 L43,59 C46,57.5 48,54.5 48,51 C48,45.5 43.5,41 38,41 Z M32,46 L38,46 C40.8,46 43,48.2 43,51 C43,53.8 40.8,56 38,56 L32,56 Z" />
 
-    <!-- Second + sign -->
+    <!-- + depth 1 -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M74,51 L80,51 L80,45 L85,45 L85,51 L91,51 L91,56 L85,56 L85,62 L80,62 L80,56 L74,56 Z" />
+        android:fillColor="#996B00"
+        android:pathData="M55,54 L61,54 L61,48 L66,48 L66,54 L72,54 L72,59 L66,59 L66,65 L61,65 L61,59 L55,59 Z" />
+
+    <!-- + depth 2 -->
+    <path
+        android:fillColor="#996B00"
+        android:pathData="M73,54 L79,54 L79,48 L84,48 L84,54 L90,54 L90,59 L84,59 L84,65 L79,65 L79,59 L73,59 Z" />
+
+    <!-- Isometric side connecting faces -->
+
+    <!-- R left side -->
+    <path
+        android:fillColor="#CC9900"
+        android:pathData="M24,38 L27,41 L27,73 L24,70 Z" />
+
+    <!-- R bottom stem -->
+    <path
+        android:fillColor="#B8860B"
+        android:pathData="M24,70 L27,73 L32,73 L29,70 Z" />
+
+    <!-- R leg bottom -->
+    <path
+        android:fillColor="#B8860B"
+        android:pathData="M41,70 L44,73 L50,73 L47,70 Z" />
+
+    <!-- + 1 right side -->
+    <path
+        android:fillColor="#CC9900"
+        android:pathData="M69,51 L72,54 L72,59 L69,56 Z" />
+
+    <!-- + 1 bottom -->
+    <path
+        android:fillColor="#B8860B"
+        android:pathData="M58,62 L61,65 L66,65 L63,62 Z" />
+
+    <!-- + 2 right side -->
+    <path
+        android:fillColor="#CC9900"
+        android:pathData="M87,51 L90,54 L90,59 L87,56 Z" />
+
+    <!-- + 2 bottom -->
+    <path
+        android:fillColor="#B8860B"
+        android:pathData="M76,62 L79,65 L84,65 L81,62 Z" />
+
+    <!-- Front face (bright yellow) -->
+
+    <!-- R front -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M24,38 L24,70 L29,70 L29,57 L35,57 L41,70 L47,70 L40,56 C43,54.5 45,51.5 45,48 C45,42.5 40.5,38 35,38 Z M29,43 L35,43 C37.8,43 40,45.2 40,48 C40,50.8 37.8,53 35,53 L29,53 Z" />
+
+    <!-- + front 1 -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M52,51 L58,51 L58,45 L63,45 L63,51 L69,51 L69,56 L63,56 L63,62 L58,62 L58,56 L52,56 Z" />
+
+    <!-- + front 2 -->
+    <path
+        android:fillColor="#FFD700"
+        android:pathData="M70,51 L76,51 L76,45 L81,45 L81,51 L87,51 L87,56 L81,56 L81,62 L76,62 L76,56 L70,56 Z" />
+
 </vector>
